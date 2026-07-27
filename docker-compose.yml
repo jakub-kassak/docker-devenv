@@ -1,0 +1,52 @@
+services:
+  devenv:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: devenv
+    hostname: devenv
+    stdin_open: true
+    tty: true
+    environment:
+      - DEVENV=1
+      - TERM=xterm-256color
+    volumes:
+      # Dotfiles — rw so you can edit configs from inside the container
+      - ${DOTFILES_PATH:-~/dotfiles}:/dotfiles:rw
+
+      # SSH keys — mounted to .ssh_host; entrypoint creates ~/.ssh with filtered config
+      - ~/.ssh:/home/dev/.ssh_host:ro
+
+      # Persistent: gcloud auth + config
+      - devenv_gcloud:/home/dev/.config/gcloud
+
+      # Persistent: claude-code settings + auth
+      - devenv_claude:/home/dev/.claude
+
+      # Persistent: opencode settings + auth
+      - devenv_opencode:/home/dev/.config/opencode
+
+      # Persistent: zsh history (volume is a dir; entrypoint symlinks the file)
+      - devenv_zsh_history:/home/dev/.zsh_history_dir
+
+      # Persistent: uv cache/data (Mac host is incompatible, so Linux-only volume)
+      - devenv_uv:/home/dev/.local/share/uv
+
+      # Persistent: nvim plugin data (vim.pack installs to ~/.local/share/nvim/)
+      - devenv_nvim_data:/home/dev/.local/share/nvim
+
+      # Docker socket — gives the container access to the host Docker daemon
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    # Uncomment to mount a project directory into the container:
+    # - /Users/jakubkassak/path/to/project:/workspace
+
+    command: zsh
+
+volumes:
+  devenv_gcloud:
+  devenv_claude:
+  devenv_opencode:
+  devenv_zsh_history:
+  devenv_uv:
+  devenv_nvim_data:
