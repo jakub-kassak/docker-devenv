@@ -6,7 +6,7 @@ ENV LC_ALL=en_US.UTF-8
 
 # Base tools (neovim installed separately from GitHub — apt only has 0.9.5)
 RUN apt-get update && apt-get install -y \
-        zsh fzf stow git curl wget unzip \
+        zsh stow git curl wget unzip \
         build-essential ca-certificates gnupg \
         ripgrep fd-find \
         locales sudo \
@@ -14,6 +14,13 @@ RUN apt-get update && apt-get install -y \
     && locale-gen en_US.UTF-8 \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
+
+# fzf from GitHub — Ubuntu apt 0.44 lacks zsh shell integration (key-bindings.zsh)
+ARG FZF_VERSION=0.55.0
+RUN ARCH=$(uname -m) \
+    && FZF_ARCH=$([ "$ARCH" = "aarch64" ] && echo "arm64" || echo "amd64") \
+    && curl -fsSL "https://github.com/junegunn/fzf/releases/download/v${FZF_VERSION}/fzf-${FZF_VERSION}-linux_${FZF_ARCH}.tar.gz" \
+    | tar -xz -C /usr/local/bin
 
 # pynvim — neovim Python provider (pip for latest version; --break-system-packages ok in container)
 RUN pip3 install --break-system-packages pynvim
