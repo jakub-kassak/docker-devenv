@@ -20,7 +20,10 @@ ARG FZF_VERSION=0.55.0
 RUN ARCH=$(uname -m) \
     && FZF_ARCH=$([ "$ARCH" = "aarch64" ] && echo "arm64" || echo "amd64") \
     && curl -fsSL "https://github.com/junegunn/fzf/releases/download/v${FZF_VERSION}/fzf-${FZF_VERSION}-linux_${FZF_ARCH}.tar.gz" \
-    | tar -xz -C /usr/local/bin
+    | tar -xz -C /usr/local/bin \
+    && mkdir -p /usr/share/doc/fzf/examples \
+    && fzf --zsh > /usr/share/doc/fzf/examples/key-bindings.zsh \
+    && fzf --bash > /usr/share/doc/fzf/examples/key-bindings.bash
 
 # pynvim — neovim Python provider (pip for latest version; --break-system-packages ok in container)
 RUN pip3 install --break-system-packages pynvim
