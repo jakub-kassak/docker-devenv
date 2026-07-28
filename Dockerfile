@@ -23,6 +23,7 @@ RUN ARCH=$(uname -m) \
     | tar -xz -C /usr/local/bin \
     && mkdir -p /usr/share/doc/fzf/examples \
     && fzf --zsh > /usr/share/doc/fzf/examples/key-bindings.zsh \
+    && fzf --zsh > /usr/share/doc/fzf/examples/completion.zsh \
     && fzf --bash > /usr/share/doc/fzf/examples/key-bindings.bash
 
 # pynvim — neovim Python provider (pip for latest version; --break-system-packages ok in container)
