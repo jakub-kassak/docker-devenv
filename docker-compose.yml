@@ -26,6 +26,9 @@ services:
       # Persistent: opencode settings + auth
       - devenv_opencode:/home/dev/.config/opencode
 
+      # Persistent: opencode sessions/state (opencode.db + storage/)
+      - devenv_opencode_share:/home/dev/.local/share/opencode
+
       # Persistent: zsh history (volume is a dir; entrypoint symlinks the file)
       - devenv_zsh_history:/home/dev/.zsh_history_dir
 
@@ -47,6 +50,7 @@ volumes:
   devenv_gcloud:
   devenv_claude:
   devenv_opencode:
+  devenv_opencode_share:
   devenv_zsh_history:
   devenv_uv:
   devenv_nvim_data:

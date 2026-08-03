@@ -103,6 +103,7 @@ ENV PATH="/home/dev/.local/bin:$PATH"
 
 # Pre-create volume mount points as dev so Docker initialises new volumes with correct ownership
 RUN mkdir -p /home/dev/.local/share/nvim \
+    && mkdir -p /home/dev/.local/share/opencode \
     && mkdir -p /home/dev/.config/gcloud \
     && mkdir -p /home/dev/.config/opencode \
     && mkdir -p /home/dev/.claude \
