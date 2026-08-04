@@ -75,6 +75,13 @@ RUN ARCH=$(uname -m) \
     && curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${LG_ARCH}.tar.gz" \
     | tar -xz -C /usr/local/bin lazygit
 
+# tbls — database schema documentation (arch-aware)
+ARG TBLS_VERSION=1.95.0
+RUN ARCH=$(uname -m) \
+    && TBLS_ARCH=$([ "$ARCH" = "aarch64" ] && echo "arm64" || echo "amd64") \
+    && curl -fsSL "https://github.com/k1LoW/tbls/releases/download/v${TBLS_VERSION}/tbls_v${TBLS_VERSION}_linux_${TBLS_ARCH}.tar.gz" \
+    | tar -xz -C /usr/local/bin tbls
+
 # gcloud SDK
 RUN curl -fsSL https://dl.google.com/dl/cloudsdk/channels/rapid/install_google_cloud_sdk.bash \
     | bash -s -- --disable-prompts --install-dir=/opt
