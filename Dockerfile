@@ -52,6 +52,9 @@ RUN curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
 
 # difftastic — built from source to apply tree-sitter-haskell aarch64 heap-corruption fix
 # (PR https://github.com/tree-sitter/tree-sitter-haskell/pull/157, not yet released)
+# RUSTUP_TOOLCHAIN=stable overrides difftastic's rust-toolchain.toml pin (1.85.0):
+# the [patch] below forces a fresh dependency resolution, which now picks
+# globset 0.4.20 — that needs rustc >= 1.88, so the pinned toolchain fails.
 ARG DIFFT_VERSION=0.69.0
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path \
     && . /root/.cargo/env \
@@ -59,7 +62,7 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-
          | tar -xz -C /tmp \
     && cd /tmp/difftastic-${DIFFT_VERSION} \
     && printf '\n[patch.crates-io]\ntree-sitter-haskell = { git = "https://github.com/rynewang/tree-sitter-haskell.git", branch = "fix-array-strict-aliasing" }\n' >> Cargo.toml \
-    && cargo install --path . --root /usr/local \
+    && RUSTUP_TOOLCHAIN=stable cargo install --path . --root /usr/local \
     && rm -rf /tmp/difftastic-* /root/.cargo/registry /root/.rustup
 
 # zellij (arch-aware)
