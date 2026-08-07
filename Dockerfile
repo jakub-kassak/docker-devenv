@@ -6,7 +6,7 @@ ENV LC_ALL=en_US.UTF-8
 
 # Base tools (neovim installed separately from GitHub — apt only has 0.9.5)
 RUN apt-get update && apt-get install -y \
-        zsh stow git curl wget unzip \
+        zsh stow git curl wget unzip rsync \
         build-essential ca-certificates gnupg \
         ripgrep fd-find \
         locales sudo \
