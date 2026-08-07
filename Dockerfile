@@ -80,12 +80,6 @@ RUN curl -fsSL https://dl.google.com/dl/cloudsdk/channels/rapid/install_google_c
     | bash -s -- --disable-prompts --install-dir=/opt
 ENV PATH="/opt/google-cloud-sdk/bin:$PATH"
 
-# claude-code + opencode + neovim Node.js provider + tree-sitter CLI (for nvim-treesitter parser compilation)
-RUN npm install -g @anthropic-ai/claude-code \
-    && npm install -g opencode-ai@latest \
-    && npm install -g neovim \
-    && npm install -g tree-sitter-cli
-
 # Non-root user: create docker group (cli-only install doesn't create it), add dev to it
 RUN groupadd -f docker \
     && useradd -m -s /usr/bin/zsh -G docker dev \
@@ -100,6 +94,18 @@ USER dev
 ENV HOME=/home/dev
 ENV ZSH=/home/dev/.oh-my-zsh
 ENV PATH="/home/dev/.local/bin:$PATH"
+
+# npm global prefix under $HOME so dev can self-update claude-code/opencode.
+# With the default prefix (/usr) the packages and their /usr/bin symlinks are
+# root-owned, and auto-update fails with "no write permission to npm prefix".
+ENV NPM_CONFIG_PREFIX=/home/dev/.npm-global
+ENV PATH="/home/dev/.npm-global/bin:$PATH"
+
+# claude-code + opencode + neovim Node.js provider + tree-sitter CLI (for nvim-treesitter parser compilation)
+RUN npm install -g @anthropic-ai/claude-code \
+    && npm install -g opencode-ai@latest \
+    && npm install -g neovim \
+    && npm install -g tree-sitter-cli
 
 # Pre-create volume mount points as dev so Docker initialises new volumes with correct ownership
 RUN mkdir -p /home/dev/.local/share/nvim \
